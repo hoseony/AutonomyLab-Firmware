@@ -25,6 +25,8 @@ static void motor_task(void *params) {
 	TickType_t last_wake = xTaskGetTickCount();
 
 	for (;;) {
+    	md30c_set_speed(motor, 20.0f);
+
     	// sleeps until last wake + MOTOR_PERIOD_MS, then increment last_wake by MOTOR_PERIOD_MS
     	xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(MOTOR_PERIOD_MS));
 	}
