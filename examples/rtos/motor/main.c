@@ -7,13 +7,14 @@
 
 #include "FreeRTOS.h"
 #include "pico/stdlib.h"
+#include "queue.h"
 #include "task.h"
+
+#include <math.h>
 #include <stdio.h>
 
 #include "md30c.h"
 #include "pwm_helper.h"
-
-#include <math.h>
 
 /* ---------- Configuration ---------- */
 #define MOTOR_PWM_PIN   2
@@ -25,6 +26,10 @@
           // if this number is safe.
 
 /* ---------- Motor Task ---------- */
+
+// mailbox: newest target duty [%] (-100..100), sign for direction
+static QueueHandle_t mailbox_motor_target;
+
 static void motor_task(void *params) {
     md30c_t *motor = params;
 
@@ -36,6 +41,16 @@ static void motor_task(void *params) {
     TickType_t last_wake = xTaskGetTickCount();
 
     for (;;) {
+        // take the new motor target
+        xQueueReceive(mailbox_motor_target, &target, 0);
+
+        if (target > 100.0f) {
+            target = 100.0f;
+        }
+        if (target < -100.0f) {
+            target = -100.0f;
+        }
+
         // move at most MOTOR_RATE * dt toward target
         float next = rp_pwm_ramp_step(current, target, MOTOR_RATE, dt);
 
@@ -57,6 +72,20 @@ static void motor_task(void *params) {
     }
 }
 
+// This is an example that sends mail.
+// Later, it should be replaced by commands from can.
+static void demo_task(void *params) {
+    const float targets[] = {50.0f, -50.0f, 0.0f};
+
+    for (;;) {
+        for (int i = 0; i < 3; i++) {
+            printf("target %d %%\n", (int)targets[i]);
+            xQueueOverwrite(mailbox_motor_target, &targets[i]);
+            vTaskDelay(pdMS_TO_TICKS(8000));
+        }
+    }
+}
+
 /* ---------- Error Loop ---------- */
 static void fail_loop(void) {
     for (;;) {
@@ -73,10 +102,13 @@ int main(void) {
         fail_loop();
     }
 
+    // create mailbox
+    mailbox_motor_target = xQueueCreate(1, sizeof(float));
     // chose 256 and 3 as an arbitary stack and priority
     xTaskCreate(motor_task, "motor", 256, &motor, 3, NULL);
-    // start scheduler
-    vTaskStartScheduler();
+    xTaskCreate(demo_task, "demo", 512, NULL, 1, NULL);
+
+    vTaskStartScheduler(); // start scheduler
 
     fail_loop();
 }
