@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdint.h>
+#include <inttypes.h>
 #include "pico/stdlib.h"
 #include "gbh38.h"
 

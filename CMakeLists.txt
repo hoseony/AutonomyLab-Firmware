@@ -15,11 +15,14 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 pico_sdk_init()
 
-# add subdirectory
+# Drivers
 add_subdirectory(drivers/rp2350)
 add_subdirectory(drivers/devices/md30c)
 add_subdirectory(drivers/devices/GBH38-8G1000BMP526)
+add_subdirectory(drivers/devices/EMS22A50)
 
+# Examples
 add_subdirectory(examples/pwm)
 add_subdirectory(examples/md30c)
 add_subdirectory(examples/ems22a)
+add_subdirectory(examples/gbh38)

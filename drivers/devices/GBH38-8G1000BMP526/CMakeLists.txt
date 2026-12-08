@@ -1,13 +1,13 @@
-
 add_library(gbh38_driver STATIC
     gbh38.c
 )
 
 target_include_directories(gbh38_driver PUBLIC
-    ${CMAKE_CURRENT_LIST_DIR}
+    ${CMAKE_CURRENT_LIST_DIR}/include
 )
 
 target_link_libraries(gbh38_driver PUBLIC
+    pico_stdlib
     hardware_pio
 )
 
