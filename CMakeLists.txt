@@ -41,3 +41,6 @@ add_subdirectory(examples/gbh38)
 # FreeRTOS examples
 add_subdirectory(examples/rtos/blink)
 add_subdirectory(examples/rtos/motor)
+
+# Demos
+add_subdirectory(demos/motor-feedback)
