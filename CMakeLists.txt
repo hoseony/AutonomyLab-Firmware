@@ -21,8 +21,6 @@ pico_sdk_init()
 # include freeRTOS
 include(external/FreeRTOS-Kernel/portable/ThirdParty/GCC/RP2350_ARM_NTZ/FreeRTOS_Kernel_import.cmake)
 
-
-
 # add subdirectory
 add_subdirectory(drivers/rp2350)
 add_subdirectory(drivers/devices/md30c)

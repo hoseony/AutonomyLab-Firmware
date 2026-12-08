@@ -20,10 +20,10 @@
 #define MOTOR_PWM_PIN   2
 #define MOTOR_DIR_PIN   4
 #define MOTOR_PERIOD_MS 10
-#define MOTOR_RATE                                                                                 \
-    20.0f // ramp rate [%/s]
-          // this still needs to be tested to see
-          // if this number is safe.
+/* ramp rate [%/s]
+ * this still needs to be tested to see
+ * if this number is safe. */
+#define MOTOR_RATE 20.0f
 
 /* ---------- Motor Task ---------- */
 
@@ -34,7 +34,7 @@ static void motor_task(void *params) {
     md30c_t *motor = params;
 
     float current  = 0.0f;                      // duty right now
-    float target   = 50.0f;                     // target (hard coded for now)
+    float target   = 0.0f;                      // set by the mailbox
     const float dt = MOTOR_PERIOD_MS / 1000.0f; // loop period
 
     // time of the last wakeup
@@ -61,11 +61,15 @@ static void motor_task(void *params) {
 
         // decide the direction
         if (current == 0.0f && next != 0.0f) {
-            md30c_set_direction(motor, next < 0.0f ? MD30C_REVERSE : MD30C_FORWARD);
+            md30c_direction_t dir = next < 0.0f ? MD30C_REVERSE : MD30C_FORWARD;
+            if (!md30c_set_direction(motor, dir)) {
+                next = 0.0f;
+            }
         }
 
-        md30c_set_speed(motor, fabsf(next));
-        current = next;
+        if (md30c_set_speed(motor, fabsf(next))) {
+            current = next;
+        }
 
         // sleeps until last wake + MOTOR_PERIOD_MS, then increment last_wake by MOTOR_PERIOD_MS
         xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(MOTOR_PERIOD_MS));

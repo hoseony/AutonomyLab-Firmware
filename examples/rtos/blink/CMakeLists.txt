@@ -6,6 +6,4 @@ target_link_libraries(ex_freertos_blink
 	rp2350_drivers
 )
 
-
-
 pico_add_extra_outputs(ex_freertos_blink)

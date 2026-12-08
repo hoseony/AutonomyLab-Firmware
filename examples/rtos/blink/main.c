@@ -1,18 +1,19 @@
 #include "FreeRTOS.h"
-#include "task.h"
+#include "gpio.h"
 #include "pico/stdlib.h"
 #include "stdbool.h"
-#include "gpio.h"
+#include "task.h"
 
-const uint LED_PIN = 25;
+const uint LED_PIN = PICO_DEFAULT_LED_PIN;
 
 static void blink_task(void *param) {
-	gpio_init(LED_PIN);
-	gpio_set_dir(LED_PIN, GPIO_OUT);
 
-	bool on = false;
+    rp_gpio_set_function(LED_PIN, RP_GPIO_FUNC_SIO);
+    rp_gpio_set_dir(LED_PIN, true);
 
-    while(1) {
+    bool on = false;
+
+    while (1) {
         on = !on;
         rp_gpio_write(LED_PIN, on);
         vTaskDelay(pdMS_TO_TICKS(500));
@@ -26,7 +27,7 @@ int main(void) {
     // start scheduler
     vTaskStartScheduler();
 
-    while(1) {
+    while (1) {
         ;
     }
 }
