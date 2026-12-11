@@ -36,17 +36,20 @@ static void generate_cycles(const uint8_t states[4], unsigned cycles) {
     }
 }
 
-static bool report(const char *label, int32_t expected) {
-    sleep_ms(10); // Allow decoder to publish its latest counter value.
-    int32_t actual = encoder_get_position();
+static bool report(gbh38_t *encoder, const char *label, int32_t expected) {
+    sleep_ms(10);
+    int32_t actual = encoder_get_position(encoder);
     bool passed = actual == expected;
+
     printf("%s: expected=%" PRId32 ", actual=%" PRId32 " -> %s\n",
            label, expected, actual, passed ? "PASS" : "FAIL");
+
     fflush(stdout);
     return passed;
 }
 
 int main(void) {
+    gbh38_t encoder = {0};
     stdio_init_all();
     sleep_ms(2000);
     printf("\nGBH38 synthetic quadrature test\n");
@@ -61,27 +64,30 @@ int main(void) {
     gpio_set_dir(STIM_B_PIN, GPIO_OUT);
     sleep_ms(10);
 
-    if (!encoder_init(ENCODER_A_PIN, ENCODER_B_PIN)) {
+    if (!encoder_init(&encoder, ENCODER_A_PIN, ENCODER_B_PIN)) {
         printf("ERROR: encoder_init() failed.\n");
         while (true) { sleep_ms(1000); }
     }
 
-    encoder_reset_position();
-    bool all_passed = report("Initially at zero", 0);
+    encoder_reset_position(&encoder);
 
-    generate_cycles(forward_states, 10); // 4 transitions/cycle * 10 = +40
-    all_passed &= report("10 forward cycles", 40);
+    bool all_passed = report(&encoder, "Initially at zero", 0);
 
-    generate_cycles(reverse_states, 10); // -40, back to zero
-    all_passed &= report("10 reverse cycles", 0);
+    generate_cycles(forward_states, 10);
+    all_passed &= report(&encoder, "10 forward cycles", 40);
 
-    generate_cycles(reverse_states, 5);  // 5 * -4 = -20
-    all_passed &= report("5 more reverse cycles", -20);
+    generate_cycles(reverse_states, 10);
+    all_passed &= report(&encoder, "10 reverse cycles", 0);
 
-    generate_cycles(forward_states, 5);  // +20, back to zero
-    all_passed &= report("5 more forward cycles", 0);
+    generate_cycles(reverse_states, 5);
+    all_passed &= report(&encoder, "5 more reverse cycles", -20);
 
-    printf("FINAL RESULT: %s\n", all_passed ? "ALL PASS" : "ONE OR MORE FAILURES");
+    generate_cycles(forward_states, 5);
+    all_passed &= report(&encoder, "5 more forward cycles", 0);
+
+    printf("FINAL RESULT: %s\n",
+        all_passed ? "ALL PASS" : "ONE OR MORE FAILURES");
+
     fflush(stdout);
     while (true) { sleep_ms(1000); }
 }
