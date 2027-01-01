@@ -1,16 +1,21 @@
 # Introduction
-This is a mono repo for autonomy lab firmware team at The Cooper Union for the Advancement of Science and Art.
+This is a mono repo for Autonomy lab firmware team at The Cooper Union for the Advancement of Science and Art, for the 2027 IGVC AutoNav competition.
 
 ## Repository Structure
 ```
 AutonomyLab-Firmware/
 ├── drivers/                    Hardware drivers
-│   ├── rp2350/                 RP2350 peripheral drivers
-│   │   ├── include/            Register definitions & driver headers
-│   │   └── *.c                 Driver implementations
-│   └── devices/                External part drivers
+│   ├── rp2350/                 RP2350 peripheral drivers (GPIO, PWM, ...)
+│   └── devices/                External part drivers, one folder per part
+│       ├── md30c/              Cytron MD30C motor controller
+│       ├── GBH38-8G1000BMP526/ CALT GHB38 incremental encoder
+│       ├── EMS22A50/           Bourns EMS22A absolute encoder
+│       └── mcp2518fd/          MCP2518FD CAN controller
+├── rtos/                       FreeRTOS config and the `freertos` CMake target
 ├── lib/                        Hardware-independent code
 ├── examples/                   Small programs that test/demo a driver
+│   └── rtos/                   FreeRTOS examples (blink, motor task)
+├── external/                   Third-party code as git submodules (FreeRTOS-Kernel)
 ├── cmake/                      Shared CMake helpers (pico_sdk_import.cmake)
 ├── docs/                       This doc
 └── .github/workflows/          CI and docs deployment
@@ -23,6 +28,9 @@ As the name suggests, put drivers here. Keep it baremetal.
 - Name registers and fields as the datasheet does (this reduces confusion).
 - Note datasheet section/page in comments where helpful.
 
+### `rtos/`
+FreeRTOS configuration (`FreeRTOSConfig.h`) and the `freertos` CMake target.
+
 ### `lib/`
 Code that does not touch hardware. It should be able to compile on your machine (not pico) as well.
 
@@ -32,6 +40,9 @@ Code that does not touch hardware. It should be able to compile on your machine 
 
 ### `examples/`
 Small programs that show a driver is working, one folder each. Use them to test a driver and document example usage of your driver.
+
+### `external/`
+Third-party code we don't modify, added as git submodules. Run `git submodule update --init --recursive` after cloning.
 
 ## Contributing
 Please do not directly commit to `main`.
@@ -54,14 +65,13 @@ Use the following prefixes when creating a branch. Use-kebab-case-for-branch-nam
 
 | Prefix      | Use this for |
 |-------------|--------------------------|
-| `feat/`  | New drivers or features  |
+| `feat/`     | New drivers or features  |
 | `fix/`      | Bug fixes                |
-| `docs/`     | Documentation only       |
+| `docs/`     | Documentation only changes |
 
 
 #### Code Style
 - Format with `clang-format` using the `.clang-format` on the root.
 - Use fixed-width integer types.
 - Yes typedef for all the structs
-- we are using snake_case
-
+- We are using snake_case
