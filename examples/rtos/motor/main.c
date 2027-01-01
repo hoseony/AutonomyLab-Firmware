@@ -7,6 +7,7 @@
 
 #include "FreeRTOS.h"
 #include "pico/stdlib.h"
+#include "projdefs.h"
 #include "queue.h"
 #include "task.h"
 
@@ -108,9 +109,20 @@ int main(void) {
 
     // create mailbox
     mailbox_motor_target = xQueueCreate(1, sizeof(float));
+    if (mailbox_motor_target == NULL) {
+        fprintf(stderr, "mailbox creation failed\n");
+        fail_loop();
+    }
     // chose 256 and 3 as an arbitary stack and priority
-    xTaskCreate(motor_task, "motor", 256, &motor, 3, NULL);
-    xTaskCreate(demo_task, "demo", 512, NULL, 1, NULL);
+    if (xTaskCreate(motor_task, "motor", 256, &motor, 3, NULL) != pdPASS) {
+        fprintf(stderr, "motor task creation failed\n");
+        fail_loop();
+    }
+
+    if (xTaskCreate(demo_task, "demo", 512, NULL, 1, NULL) != pdPASS) {
+        fprintf(stderr, "demo task creation failed\n");
+        fail_loop();
+    }
 
     vTaskStartScheduler(); // start scheduler
 

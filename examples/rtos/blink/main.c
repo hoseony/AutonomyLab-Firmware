@@ -23,7 +23,12 @@ static void blink_task(void *param) {
 int main(void) {
     // create a task
     // task, pcName, stackDepth?, priority, CreatedTask
-    xTaskCreate(blink_task, "blink", 256, NULL, 1, NULL);
+    if (xTaskCreate(blink_task, "blink", 256, NULL, 1, NULL) != pdPASS) {
+        while (1) {
+            ;
+        }
+    }
+
     // start scheduler
     vTaskStartScheduler();
 
